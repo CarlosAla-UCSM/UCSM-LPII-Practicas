@@ -1,0 +1,108 @@
+#include <iostream>
+#include <vector>
+#include <memory>
+using namespace std;
+
+// INTERFAZ
+class ITask {
+public:
+    virtual void mostrar() const = 0;
+    virtual void actualizarProgreso(int p) = 0;
+    virtual void asignarUsuario(string u) = 0;
+    virtual ~ITask() {}
+};
+
+// CLASE TASK
+class Task : public ITask {
+private:
+    string titulo, usuario, fechaLimite;
+    int progreso;
+
+public:
+    Task(string t, string f) : titulo(t), fechaLimite(f), progreso(0) {}
+
+    void asignarUsuario(string u) override {
+        usuario = u;
+    }
+
+    void actualizarProgreso(int p) override {
+        if (p >= 0 && p <= 100)
+            progreso = p;
+    }
+
+    void mostrar() const override {
+        cout << "Tarea: " << titulo << endl;
+        cout << "Usuario: " << usuario << endl;
+        cout << "Fecha límite: " << fechaLimite << endl;
+        cout << "Progreso: " << progreso << "%" << endl;
+    }
+};
+
+// GESTOR
+class TaskManager {
+private:
+    vector<shared_ptr<ITask>> tareas;
+
+public:
+    void crearTarea() {
+        string titulo, fecha, usuario;
+        cout << "Titulo: "; cin >> titulo;
+        cout << "Fecha limite: "; cin >> fecha;
+        cout << "Usuario: "; cin >> usuario;
+
+        auto t = make_shared<Task>(titulo, fecha);
+        t->asignarUsuario(usuario);
+        tareas.push_back(t);
+    }
+
+    void mostrarTareas() {
+        for (int i = 0; i < tareas.size(); i++) {
+            cout << "\nID: " << i << endl;
+            tareas[i]->mostrar();
+        }
+    }
+
+    void actualizarProgreso() {
+        int id, prog;
+        cout << "ID de tarea: "; cin >> id;
+        cout << "Nuevo progreso (0-100): "; cin >> prog;
+
+        if (id >= 0 && id < tareas.size())
+            tareas[id]->actualizarProgreso(prog);
+    }
+
+    void eliminarTarea() {
+        int id;
+        cout << "ID de tarea a eliminar: "; cin >> id;
+
+        if (id >= 0 && id < tareas.size())
+            tareas.erase(tareas.begin() + id);
+    }
+};
+
+// MAIN
+int main() {
+    TaskManager manager;
+    int opcion;
+
+    do {
+        cout << "\n--- MENU ---\n";
+        cout << "1. Crear tarea\n";
+        cout << "2. Mostrar tareas\n";
+        cout << "3. Actualizar progreso\n";
+        cout << "4. Eliminar tarea\n";
+        cout << "0. Salir\n";
+        cout << "Opcion: ";
+        cin >> opcion;
+
+        switch (opcion) {
+            case 1: manager.crearTarea(); break;
+            case 2: manager.mostrarTareas(); break;
+            case 3: manager.actualizarProgreso(); break;
+            case 4: manager.eliminarTarea(); break;
+        }
+
+    } while (opcion != 0);
+
+    return 0;
+}
