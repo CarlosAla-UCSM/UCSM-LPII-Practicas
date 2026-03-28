@@ -1,0 +1,308 @@
+#include <iostream>
+#include <vector>
+#include <memory>
+using namespace std;
+
+class ITask {
+public:
+    virtual void mostrar() const = 0;
+    virtual void actualizarProgreso(int p) = 0;
+    virtual void asignarUsuario(string u) = 0;
+    virtual ~ITask() {}
+};
+
+class IProject {
+public:
+    virtual void mostrarProyecto() const = 0;
+    virtual void agregarTarea(shared_ptr<ITask> t) = 0;
+    virtual ~IProject() {}
+};
+
+class IComment {
+public:
+    virtual void mostrarComentario() const = 0;
+    virtual ~IComment() {}
+};
+
+class IFile {
+public:
+    virtual void mostrarArchivo() const = 0;
+    virtual ~IFile() {}
+};
+
+/* =========================
+   TASK
+========================= */
+
+class Task : public ITask {
+private:
+    string titulo, usuario, fechaLimite;
+    int progreso;
+
+public:
+    Task(string t, string f) : titulo(t), fechaLimite(f), progreso(0) {}
+
+    void asignarUsuario(string u) override {
+        usuario = u;
+    }
+
+    void actualizarProgreso(int p) override {
+        if (p >= 0 && p <= 100)
+            progreso = p;
+    }
+
+    void mostrar() const override {
+        cout << "Tarea: " << titulo << endl;
+        cout << "Usuario: " << usuario << endl;
+        cout << "Fecha limite: " << fechaLimite << endl;
+        cout << "Progreso: " << progreso << "%" << endl;
+    }
+};
+
+/* =========================
+   PROJECT
+========================= */
+
+class Project : public IProject {
+private:
+    string nombre;
+    vector<shared_ptr<ITask>> tareas;
+
+public:
+    Project(string n) : nombre(n) {}
+
+    void agregarTarea(shared_ptr<ITask> t) override {
+        tareas.push_back(t);
+    }
+
+    void mostrarProyecto() const override {
+        cout << "\nProyecto: " << nombre << endl;
+
+        for (int i = 0; i < tareas.size(); i++) {
+            tareas[i]->mostrar();
+        }
+    }
+};
+
+/* =========================
+   COMMENT
+========================= */
+
+class Comment : public IComment {
+private:
+    string usuario;
+    string texto;
+
+public:
+    Comment(string u, string t) : usuario(u), texto(t) {}
+
+    void mostrarComentario() const override {
+        cout << usuario << ": " << texto << endl;
+    }
+};
+
+/* =========================
+   FILE
+========================= */
+
+class File : public IFile {
+private:
+    string nombreArchivo;
+    string tipo;
+
+public:
+    File(string n, string t) : nombreArchivo(n), tipo(t) {}
+
+    void mostrarArchivo() const override {
+        cout << "Archivo: " << nombreArchivo << " (" << tipo << ")" << endl;
+    }
+};
+
+/* =========================
+   MANAGERS
+========================= */
+
+class TaskManager {
+private:
+    vector<shared_ptr<ITask>> tareas;
+
+public:
+    void crearTarea() {
+        string titulo, fecha, usuario;
+
+        cout << "Titulo: ";
+        cin >> titulo;
+
+        cout << "Fecha limite: ";
+        cin >> fecha;
+
+        cout << "Usuario: ";
+        cin >> usuario;
+
+        auto t = make_shared<Task>(titulo, fecha);
+
+        t->asignarUsuario(usuario);
+
+        tareas.push_back(t);
+    }
+
+    void mostrarTareas() {
+        for (int i = 0; i < tareas.size(); i++) {
+            cout << "\nID: " << i << endl;
+            tareas[i]->mostrar();
+        }
+    }
+
+    shared_ptr<ITask> obtenerTarea(int id) {
+        if (id >= 0 && id < tareas.size())
+            return tareas[id];
+
+        return nullptr;
+    }
+};
+
+class ProjectManager {
+private:
+    vector<shared_ptr<IProject>> proyectos;
+
+public:
+    void crearProyecto() {
+        string nombre;
+
+        cout << "Nombre del proyecto: ";
+        cin >> nombre;
+
+        auto p = make_shared<Project>(nombre);
+
+        proyectos.push_back(p);
+    }
+
+    void mostrarProyectos() {
+        for (auto p : proyectos) {
+            p->mostrarProyecto();
+        }
+    }
+
+    shared_ptr<IProject> obtenerProyecto(int id) {
+        if (id >= 0 && id < proyectos.size())
+            return proyectos[id];
+
+        return nullptr;
+    }
+};
+
+class CommentManager {
+private:
+    vector<shared_ptr<IComment>> comentarios;
+
+public:
+    void agregarComentario() {
+        string user, texto;
+
+        cout << "Usuario: ";
+        cin >> user;
+
+        cout << "Comentario: ";
+        cin >> texto;
+
+        comentarios.push_back(make_shared<Comment>(user, texto));
+    }
+
+    void mostrarComentarios() {
+        for (auto c : comentarios) {
+            c->mostrarComentario();
+        }
+    }
+};
+
+class FileManager {
+private:
+    vector<shared_ptr<IFile>> archivos;
+
+public:
+    void subirArchivo() {
+        string nombre, tipo;
+
+        cout << "Nombre archivo: ";
+        cin >> nombre;
+
+        cout << "Tipo: ";
+        cin >> tipo;
+
+        archivos.push_back(make_shared<File>(nombre, tipo));
+    }
+
+    void mostrarArchivos() {
+        for (auto f : archivos) {
+            f->mostrarArchivo();
+        }
+    }
+};
+
+/* =========================
+   MAIN
+========================= */
+
+int main() {
+
+    TaskManager taskManager;
+    ProjectManager projectManager;
+    CommentManager commentManager;
+    FileManager fileManager;
+
+    int opcion;
+
+    do {
+
+        cout << "\nMENU\n";
+        cout << "1 Crear tarea\n";
+        cout << "2 Mostrar tareas\n";
+        cout << "3 Crear proyecto\n";
+        cout << "4 Mostrar proyectos\n";
+        cout << "5 Agregar comentario\n";
+        cout << "6 Mostrar comentarios\n";
+        cout << "7 Subir archivo\n";
+        cout << "8 Mostrar archivos\n";
+        cout << "0 Salir\n";
+
+        cin >> opcion;
+
+        switch (opcion) {
+
+        case 1:
+            taskManager.crearTarea();
+            break;
+
+        case 2:
+            taskManager.mostrarTareas();
+            break;
+
+        case 3:
+            projectManager.crearProyecto();
+            break;
+
+        case 4:
+            projectManager.mostrarProyectos();
+            break;
+
+        case 5:
+            commentManager.agregarComentario();
+            break;
+
+        case 6:
+            commentManager.mostrarComentarios();
+            break;
+
+        case 7:
+            fileManager.subirArchivo();
+            break;
+
+        case 8:
+            fileManager.mostrarArchivos();
+            break;
+        }
+
+    } while (opcion != 0);
+
+    return 0;
+}
