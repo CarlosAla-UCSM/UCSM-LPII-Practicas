@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titulo %}Historial de alertas{% endblock %}
+{% block encabezado %}Historial de alertas{% endblock %}
+{% block subtitulo %}Busque, filtre y verifique la integridad de las alertas registradas{% endblock %}
+{% block contenido %}
+<form class="tarjeta filtros" method="get" action="{{ url_for('alertas') }}" id="form-filtros" novalidate>
+  <div class="campo segmento-campo">
+    <span class="etiqueta" id="etiqueta-severidad">Severidad</span>
+    <div class="segmentado" role="radiogroup" aria-labelledby="etiqueta-severidad">
+      {% for valor, texto in [('', 'Todas'), ('CRITICA', 'Crítica'), ('ALTA', 'Alta'), ('MEDIA', 'Media')] %}
+      <input type="radio" name="severidad" id="sev-{{ valor or 'todas' }}" value="{{ valor }}" {% if filtros.severidad == valor %}checked{% endif %}>
+      <label for="sev-{{ valor or 'todas' }}">{{ texto }}</label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="campo">
+    <label for="filtro-tipo">Tipo de ataque</label>
+    <select class="control compacto" name="tipo" id="filtro-tipo">
+      <option value="">Todos</option>
+      {% for tipo in tipos %}<option value="{{ tipo }}" {% if filtros.tipo == tipo %}selected{% endif %}>{{ tipo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="filtro-ip">IP de origen o destino</label>
+    <input class="control compacto" name="ip" id="filtro-ip" value="{{ filtros.ip }}" placeholder="Ej. 192.168.1.10" maxlength="64" autocomplete="off">
+  </div>
+  <div class="campo">
+    <label for="filtro-desde">Desde</label>
+    <input class="control compacto{% if campo_error == 'desde' %} invalido{% endif %}" type="date" name="desde" id="filtro-desde" value="{{ filtros.desde }}">
+  </div>
+  <div class="campo">
+    <label for="filtro-hasta">Hasta</label>
+    <input class="control compacto{% if campo_error == 'hasta' %} invalido{% endif %}" type="date" name="hasta" id="filtro-hasta" value="{{ filtros.hasta }}">
+  </div>
+  <div class="acciones-filtro">
+    <button type="submit" class="boton primario">{{ m.icono('filter') }}<span>Aplicar filtros</span></button>
+    <a class="boton fantasma" href="{{ url_for('alertas') }}">{{ m.icono('x') }}<span>Limpiar</span></a>
+  </div>
+  {{ m.aviso(error_filtro or '', 'critica', 'aviso-filtros', not error_filtro) }}
+</form>
+
+<div class="barra">
+  <p class="nota" id="contador" aria-live="polite">Cargando alertas</p>
+  <div class="acciones">
+    <button type="button" class="boton secundario" id="boton-integridad">{{ m.icono('shield-check') }}<span>Verificar integridad</span></button>
+    <button type="button" class="boton primario" id="boton-exportar">{{ m.icono('download') }}<span>Exportar CSV</span></button>
+  </div>
+</div>
+
+<section class="tarjeta historial" aria-label="Alertas registradas">
+  <div class="tabla-envoltura">
+    <table class="tabla" id="tabla-historial">
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none"><button type="button" data-orden="severidad">Severidad</button></th>
+          <th scope="col" aria-sort="descending"><button type="button" data-orden="id">ID</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-orden="fecha">Fecha y hora</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-orden="tipo">Tipo de ataque</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-orden="origen">Origen</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-orden="destino">Destino</button></th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-historial"></tbody>
+    </table>
+  </div>
+</section>
+<p class="nota tenue tabla-pie">Haga clic en una fila para ver el detalle completo. Haga clic en un encabezado para ordenar.</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alertas.js') }}"></script>
+{% endblock %}

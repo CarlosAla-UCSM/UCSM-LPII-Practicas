@@ -1,0 +1,23 @@
+{% import "_macros.html" as m with context %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sin conexión - Agente PE</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-pagina="conexion">
+<div class="acceso-formulario pantalla-centrada">
+  <div class="tarjeta pagina-mensaje">
+    <span class="marca-icono tono-critica">{{ m.icono('unplug', 'icono icono-xl') }}</span>
+    <h2>No se pudo conectar con la base de datos</h2>
+    <p>{{ mensaje or 'No se pudo conectar con PostgreSQL. Revise el servicio y las variables DB_ de .env.' }}</p>
+    <p class="nota">Verifique que el servicio de PostgreSQL esté activo y que el archivo .env tenga los datos de conexión correctos. La consola volverá a intentarlo al pulsar Reintentar.</p>
+    <div class="acciones">
+      <a class="boton primario" href="{{ url_for('conexion') }}">{{ m.icono('refresh-cw') }}<span>Reintentar</span></a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

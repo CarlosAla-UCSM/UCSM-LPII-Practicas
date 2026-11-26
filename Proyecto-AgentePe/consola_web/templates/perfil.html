@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block encabezado %}Mi perfil{% endblock %}
+{% block subtitulo %}Datos de su cuenta y cambio de contraseña{% endblock %}
+{% block contenido %}
+{% if error %}
+<div class="tarjeta pagina-mensaje">
+  <span class="marca-icono tono-critica">{{ m.icono('circle-alert', 'icono icono-xl') }}</span>
+  <h2>No se pudo cargar el perfil</h2>
+  <p>{{ error }}</p>
+  <div class="acciones"><button type="button" class="boton secundario" data-accion="cerrar-sesion">{{ m.icono('log-out') }}<span>Cerrar sesión</span></button></div>
+</div>
+{% else %}
+<div class="perfil-rejilla">
+  <section class="tarjeta perfil-datos" aria-label="Datos de la cuenta">
+    <span class="avatar avatar-grande" aria-hidden="true">{{ m.iniciales(perfil.nombre) }}</span>
+    <h2>{{ perfil.nombre }}</h2>
+    <span class="mono">{{ perfil.usuario }}</span>
+    {% if perfil.rol == 'ADMINISTRADOR' %}{{ m.pildora('Administrador', 'primario', 'shield-check') }}{% else %}{{ m.pildora('Operador', 'media', 'user-round') }}{% endif %}
+    <hr>
+    <dl>
+      <dt>Fecha de creación</dt><dd>{{ perfil.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</dd>
+      <dt>Permisos</dt><dd>{% if perfil.rol == 'ADMINISTRADOR' %}Monitoreo, usuarios, parámetros y auditoría{% else %}Monitoreo de alertas y exportación{% endif %}</dd>
+    </dl>
+  </section>
+  <form class="tarjeta perfil-clave" id="form-password" novalidate>
+    <div>
+      <h2>Cambiar contraseña</h2>
+      <p class="nota">Por seguridad, ingrese primero su contraseña actual.</p>
+    </div>
+    {% for clave, titulo, autocompletar in [('actual', 'Contraseña actual', 'current-password'), ('nueva', 'Nueva contraseña', 'new-password'), ('confirmacion', 'Confirmación de nueva contraseña', 'new-password')] %}
+    <div class="campo">
+      <label for="campo-{{ clave }}">{{ titulo }}</label>
+      <div class="con-boton">
+        <input class="control" type="password" id="campo-{{ clave }}" name="{{ clave }}" autocomplete="{{ autocompletar }}">
+        <button type="button" class="boton-icono" data-alternar="campo-{{ clave }}" aria-label="Mostrar contraseña">{{ m.icono('eye') }}</button>
+      </div>
+      <p class="ayuda error" data-ayuda="{{ clave }}" hidden></p>
+    </div>
+    {% endfor %}
+    <ul class="politica" aria-label="Requisitos de la contraseña">
+      <li data-regla="largo">{{ m.icono('circle-x') }}Al menos 8 caracteres</li>
+      <li data-regla="letra">{{ m.icono('circle-x') }}Una letra</li>
+      <li data-regla="numero">{{ m.icono('circle-x') }}Un número</li>
+      <li data-regla="coincide">{{ m.icono('circle-x') }}Coincide con la confirmación</li>
+    </ul>
+    {{ m.aviso('', 'critica', 'aviso-password', True) }}
+    <div><button type="submit" class="boton primario">{{ m.icono('key-round') }}<span>Actualizar contraseña</span></button></div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+{% endblock %}

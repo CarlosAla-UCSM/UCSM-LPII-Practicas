@@ -1,0 +1,71 @@
+{% import "_macros.html" as m with context %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión - Agente PE</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-pagina="login" data-sprite="{{ url_for('static', filename='img/iconos.svg') }}">
+<div class="acceso">
+  <section class="acceso-marca" aria-label="Agente PE">
+    <svg class="red" viewBox="0 0 600 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="#1B4A52" stroke-width="1" fill="none">
+        <path d="M48 66 L180 115 L322 48 L458 130 L577 66 M48 66 L112 197 L180 115 M180 115 L384 205 L322 48 M384 205 L458 130 L570 262 L577 66 M384 205 L570 262 L589 451 L558 623 L434 656 L346 705 L211 754 L74 689 M434 656 L484 771 L595 771 L558 623 M346 705 L484 771"/>
+      </g>
+      <g fill="#1F6F6B">
+        <circle cx="48" cy="66" r="3"/><circle cx="180" cy="115" r="3"/><circle cx="322" cy="48" r="3"/>
+        <circle cx="458" cy="130" r="3"/><circle cx="577" cy="66" r="3"/><circle cx="112" cy="197" r="3"/>
+        <circle cx="384" cy="205" r="5"/><circle cx="570" cy="262" r="3"/><circle cx="589" cy="451" r="3"/>
+        <circle cx="558" cy="623" r="3"/><circle cx="434" cy="656" r="3"/><circle cx="346" cy="705" r="5"/>
+        <circle cx="211" cy="754" r="3"/><circle cx="74" cy="689" r="3"/><circle cx="484" cy="771" r="3"/>
+        <circle cx="595" cy="771" r="3"/>
+      </g>
+    </svg>
+    <div class="contenido-marca">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64">
+      <h1>Agente PE</h1>
+      <p>Sistema de detección de intrusos en red para pequeñas y medianas empresas.</p>
+      <ul>
+        <li>{{ m.icono('lock-keyhole') }}Alertas cifradas con AES-256 en la base de datos</li>
+        <li>{{ m.icono('fingerprint') }}Integridad verificable con firma HMAC-SHA256</li>
+        <li>{{ m.icono('users') }}Acceso por roles de administrador y operador</li>
+      </ul>
+    </div>
+  </section>
+  <section class="acceso-formulario">
+    <form method="post" action="{{ url_for('ingresar') }}" novalidate id="form-ingreso">
+      <input type="hidden" name="csrf_token" value="{{ token_csrf() }}">
+      <div class="marca marca-movil">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+        <div><strong>Agente PE</strong><span>Detección de intrusos en red</span></div>
+      </div>
+      <div>
+        <h2>Iniciar sesión</h2>
+        <p class="subtitulo">Ingrese sus credenciales para supervisar la red.</p>
+      </div>
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input class="control{% if aviso and aviso[1] == 'Ingrese usuario y contraseña.' and not usuario %} invalido{% endif %}"
+               id="usuario" name="usuario" autocomplete="username" maxlength="50" value="{{ usuario }}"
+               placeholder="Nombre de usuario" {% if not usuario %}autofocus{% endif %}>
+      </div>
+      <div class="campo">
+        <label for="password">Contraseña</label>
+        <div class="con-boton">
+          <input class="control" id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="Contraseña" {% if usuario %}autofocus{% endif %}>
+          <button type="button" class="boton-icono" data-alternar="password" aria-label="Mostrar contraseña">{{ m.icono('eye') }}</button>
+        </div>
+      </div>
+      {% if aviso %}{{ m.aviso(aviso[1], aviso[0]) }}{% endif %}
+      <button type="submit" class="boton primario bloque">{{ m.icono('lock-keyhole') }}<span>Ingresar</span></button>
+      <p class="nota">Tres intentos fallidos bloquean el acceso durante cinco minutos.</p>
+      <p class="nota version">Agente PE v{{ VERSION }}</p>
+    </form>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
